@@ -1,0 +1,32 @@
+name: Governanca - Padrao de Commit
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  commit-message-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validar mensagens de commit
+        run: |
+          echo "Validando commits do PR..."
+          PATTERN="^(feat|fix|docs|chore|refactor): .{10,}$"
+
+          COMMITS=$(git log --format=%s origin/${{ github.base_ref }}..HEAD)
+
+          echo "$COMMITS" | while read -r commit; do
+            if ! echo "$commit" | grep -qE "$PATTERN"; then
+              echo "❌ Commit inválido: $commit"
+              echo "Formato esperado: feat|fix|docs|chore|refactor: mensagem (mín. 10 caracteres)"
+              exit 1
+            fi
+          done
+
+          echo "✅ Todos os commits estão no padrão."
