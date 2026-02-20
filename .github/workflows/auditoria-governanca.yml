@@ -1,0 +1,28 @@
+name: Auditoria de Governança
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+      - release
+
+jobs:
+  auditoria:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verificar PR Template
+        run: |
+          if [ ! -f ".github/pull_request_template.md" ]; then
+            echo "❌ PR template obrigatório não encontrado"
+            exit 1
+          fi
+
+      - name: Verificar commit-check
+        run: |
+          if [ ! -f ".github/workflows/commit-check.yml" ]; then
+            echo "❌ Workflow de commit-check obrigatório não encontrado"
+            exit 1
+          fi
